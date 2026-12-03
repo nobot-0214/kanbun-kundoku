@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>漢文訓読道場 — 返り点を読む練習①②</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Noto Serif JP"', 'Yu Mincho', 'serif'],
+            sans: ['"Zen Kaku Gothic New"', 'Hiragino Kaku Gothic ProN', 'sans-serif']
+          },
+          colors: {
+            washi: '#FBF8F1',
+            washiDeep: '#F2ECE0',
+            sumi: '#1E242B',
+            ai: '#1D4E6E',
+            aiLight: '#2E6F95',
+            akane: '#C84B31',
+            kincha: '#D9822B',
+            midori: '#2E7D5B'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FBF8F1;
+      background-image:
+        radial-gradient(rgba(29, 78, 110, 0.04) 1px, transparent 0),
+        radial-gradient(rgba(200, 75, 49, 0.03) 1px, transparent 0);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      color: #1E242B;
+    }
+
+    .card-shadow {
+      box-shadow: 0 10px 30px -12px rgba(30, 36, 43, 0.14), 0 2px 6px -1px rgba(30, 36, 43, 0.06);
+    }
+
+    @media (min-width: 768px) and (max-height: 860px) {
+      .chromebook-compact-header {
+        padding-top: 0.4rem;
+        padding-bottom: 0.4rem;
+      }
+      .chromebook-compact-main {
+        padding-top: 0.55rem;
+        padding-bottom: 0.55rem;
+      }
+      .chromebook-compact-card {
+        padding: 0.9rem 1.2rem;
+      }
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-pop {
+      animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col selection:bg-ai/15 selection:text-ai">
+  <!-- トップヘッダー -->
+  <header class="bg-white/90 backdrop-blur border-b border-sumi/10 sticky top-0 z-20 chromebook-compact-header">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-ai text-washi flex items-center justify-center font-serif font-black text-lg shadow-sm">
+          訓
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-serif font-black text-base sm:text-lg text-sumi tracking-wide">
+              漢文訓読道場
+            </h1>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-akane/10 text-akane">
+              返り点を読む練習①②
+            </span>
+          </div>
+          <p class="text-[11px] text-sumi/65 hidden xl:block">
+            レ点・一二点・上下点を見て、上から読む順番（1・2・3…）を順番にタップしよう
+          </p>
+        </div>
+      </div>
+
+      <!-- モード切替タブ -->
+      <nav class="flex items-center bg-washiDeep p-1 rounded-xl border border-sumi/10" aria-label="学習モード">
+        <button
+          id="tab-game"
+          type="button"
+          class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-ai text-white shadow-sm cursor-pointer"
+        >
+          訓読順序ゲーム
+        </button>
+        <button
+          id="tab-rules"
+          type="button"
+          class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-sumi/75 hover:text-sumi cursor-pointer"
+        >
+          返り点ルール・解答表
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-2.5 sm:py-3.5 chromebook-compact-main">
+    <!-- =========================================================
+         モード1: 訓読順序ゲーム
+         ========================================================= -->
+    <section id="panel-game" class="space-y-2.5">
+      <!-- コントロール＆ステータスバー -->
+      <div class="bg-white rounded-2xl px-3.5 py-2 border border-sumi/10 card-shadow flex flex-wrap items-center justify-between gap-2">
+        <!-- 左：セット切替・表示切替 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center bg-washiDeep rounded-xl p-0.5 text-xs font-bold">
+            <button
+              id="btn-set-all"
+              type="button"
+              class="px-2.5 py-1 rounded-lg transition bg-white text-ai shadow-sm cursor-pointer"
+            >
+              練習①＋②（30問）
+            </button>
+            <button
+              id="btn-set-1"
+              type="button"
+              class="px-2.5 py-1 rounded-lg transition text-sumi/70 hover:text-sumi cursor-pointer"
+            >
+              練習①（15問）
+            </button>
+            <button
+              id="btn-set-2"
+              type="button"
+              class="px-2.5 py-1 rounded-lg transition text-sumi/70 hover:text-sumi cursor-pointer"
+            >
+              練習②（15問）
+            </button>
+          </div>
+
+          <label class="inline-flex items-center gap-1.5 text-xs font-bold text-sumi/80 bg-washi px-2.5 py-1.5 rounded-xl border border-sumi/10 cursor-pointer select-none">
+            <input id="toggle-hint" type="checkbox" checked class="accent-ai rounded" />
+            <span>ヒント表示</span>
+          </label>
+
+          <label class="inline-flex items-center gap-1.5 text-xs font-bold text-sumi/80 bg-washi px-2.5 py-1.5 rounded-xl border border-sumi/10 cursor-pointer select-none">
+            <input id="toggle-sound" type="checkbox" checked class="accent-ai rounded" />
+            <span>効果音</span>
+          </label>
+        </div>
+
+        <!-- 右：進捗・コンボ・スコア・リセット -->
+        <div class="flex items-center gap-2.5 sm:gap-4 ml-auto">
+          <div class="text-right">
+            <div class="text-[10px] text-sumi/55 font-bold leading-none">問題</div>
+            <div id="hud-progress" class="font-serif font-black text-sm sm:text-base text-sumi leading-tight">
+              1 <span class="text-xs font-sans text-sumi/50">/ 30</span>
+            </div>
+          </div>
+          <div class="h-6 w-px bg-sumi/10"></div>
+          <div class="text-right">
+            <div class="text-[10px] text-sumi/55 font-bold leading-none">連続</div>
+            <div id="hud-combo" class="font-serif font-black text-sm sm:text-base text-kincha leading-tight">
+              0
+            </div>
+          </div>
+          <div class="h-6 w-px bg-sumi/10"></div>
+          <div class="text-right">
+            <div class="text-[10px] text-sumi/55 font-bold leading-none">スコア</div>
+            <div id="hud-score" class="font-serif font-black text-sm sm:text-base text-ai leading-tight">
+              0
+            </div>
+          </div>
+          <button
+            id="btn-reset"
+            type="button"
+            class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-sumi/15 text-sumi/75 hover:bg-washiDeep transition cursor-pointer"
+          >
+            やり直し
+          </button>
+        </div>
+      </div>
+
+      <!-- 進捗ゲージ -->
+      <div class="w-full h-1.5 bg-washiDeep rounded-full overflow-hidden border border-sumi/5">
+        <div
+          id="progress-bar"
+          class="h-full bg-gradient-to-r from-ai to-aiLight transition-all duration-300"
+          style="width: 3%;"
+        ></div>
+      </div>
+
+      <!-- 出題カード -->
+      <div id="question-card" class="bg-white rounded-3xl p-4 sm:p-5 border border-sumi/10 card-shadow animate-pop chromebook-compact-card">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span id="q-badge" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-ai/10 text-ai">
+              第1問（練習①・①）
+            </span>
+            <span id="q-next-target" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-akane/12 text-akane">
+              次に読む文字：「1番目」を探そう
+            </span>
+          </div>
+          <span id="q-hint-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-kincha/15 text-kincha">
+            ヒント：返り点がある文字は、先に下（後）の文字を読んでから返るよ
+          </span>
+        </div>
+
+        <!-- 漢文の枠（□＋返り点）を並べて順番にタップするエリア -->
+        <div class="bg-washi rounded-2xl p-3.5 sm:p-4 border border-sumi/10 mb-3">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <div class="text-[11px] font-bold text-sumi/60">
+              【縦書き・読む順番】上から下に並ぶ枠（返り点は左下）を、1番目に読む枠 → 2番目に読む枠 → … の順にクリック（タップ）しよう
+            </div>
+            <button
+              id="btn-clear-order"
+              type="button"
+              class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-sumi/15 text-sumi/75 hover:bg-washiDeep transition cursor-pointer"
+            >
+              この問題をやり直す
+            </button>
+          </div>
+
+          <!-- プリントの□と返り点を縦書き（上から下）に再現したレーン -->
+          <div
+            id="slots-container"
+            class="flex flex-col items-center justify-start gap-2.5 py-1 max-h-[420px] sm:max-h-[460px] overflow-y-auto"
+          >
+            <!-- JSで描画 -->
+          </div>
+        </div>
+
+        <!-- 現在の読み順プレビュー -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-washiDeep/65 rounded-2xl px-3.5 py-2 border border-sumi/10 text-xs sm:text-sm">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="font-bold text-sumi/65">選んだ順番：</span>
+            <span id="picked-sequence-display" class="font-serif font-black text-ai">まだ選ばれていません</span>
+          </div>
+          <div id="order-status-note" class="text-[11px] font-bold text-sumi/60">
+            すべての枠に順番を入れると自動判定します
+          </div>
+        </div>
+
+        <!-- 解説・フィードバックエリア -->
+        <div id="feedback-panel" class="hidden mt-3 rounded-2xl px-4 py-2.5 border animate-pop">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-0.5 flex-1 min-w-[240px]">
+              <div class="flex items-center gap-2">
+                <span id="fb-badge" class="px-2 py-0.5 rounded-md text-xs font-black"></span>
+                <h3 id="fb-title" class="font-serif font-black text-base"></h3>
+              </div>
+              <p id="fb-order" class="text-xs sm:text-sm font-bold text-sumi/85"></p>
+              <p id="fb-detail" class="text-xs text-sumi/75"></p>
+            </div>
+            <button
+              id="btn-next"
+              type="button"
+              class="px-4 py-2 rounded-xl bg-ai hover:bg-aiLight text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer shrink-0"
+            >
+              次の問題へ →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 結果画面 -->
+      <div id="result-card" class="hidden bg-white rounded-3xl p-6 sm:p-9 border border-sumi/10 card-shadow text-center space-y-5 animate-pop">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-ai/10 text-ai text-xs font-black">
+          <span>訓読チャレンジ結果</span>
+          <span id="result-set-badge">練習①＋②（30問）</span>
+        </div>
+
+        <div class="space-y-1.5">
+          <h2 class="font-serif font-black text-2xl sm:text-4xl text-sumi">
+            スコア：<span id="result-score" class="text-ai">0</span> 点
+          </h2>
+          <p id="result-summary" class="text-sm sm:text-base font-bold text-sumi/75">
+            一発正解 0 / 30 問（正答率 0%）｜最大連続 0 コンボ
+          </p>
+          <p id="result-comment" class="text-xs sm:text-sm text-sumi/65 max-w-xl mx-auto"></p>
+        </div>
+
+        <div id="review-box" class="hidden text-left max-w-2xl mx-auto bg-washi rounded-2xl p-4 border border-sumi/10">
+          <div class="text-xs font-black text-akane mb-2">▼ 復習したい問題（途中で間違えた問題）</div>
+          <ul id="review-list" class="space-y-1.5 text-xs sm:text-sm"></ul>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <button
+            id="btn-retry-wrong"
+            type="button"
+            class="hidden px-5 py-2.5 rounded-xl bg-akane hover:opacity-95 text-white font-bold text-sm shadow-sm transition cursor-pointer"
+          >
+            間違えた問題だけ復習する
+          </button>
+          <button
+            id="btn-play-again"
+            type="button"
+            class="px-6 py-2.5 rounded-xl bg-ai hover:bg-aiLight text-white font-bold text-sm shadow-sm transition cursor-pointer"
+          >
+            もう一度挑戦する
+          </button>
+          <button
+            id="btn-open-rules"
+            type="button"
+            class="px-5 py-2.5 rounded-xl bg-washiDeep hover:bg-sumi/10 text-sumi font-bold text-sm transition cursor-pointer"
+          >
+            返り点ルール・解答表を見る
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         モード2: 返り点ルール・解答表（プリント①②準拠）
+         ========================================================= -->
+    <section id="panel-rules" class="hidden space-y-6 animate-pop">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-sumi/10 card-shadow space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-sumi/10 pb-4">
+          <div>
+            <h2 class="font-serif font-black text-xl sm:text-2xl text-sumi">
+              返り点の基本ルールと練習①・②解答一覧
+            </h2>
+            <p class="text-xs sm:text-sm text-sumi/65 mt-1">
+              漢文は原則として上から下に読みますが、返り点があるときは下の文字を先に読んでから返ります。
+            </p>
+          </div>
+          <button
+            id="btn-back-to-game"
+            type="button"
+            class="px-4 py-2 rounded-xl bg-ai text-white text-xs sm:text-sm font-bold hover:bg-aiLight transition cursor-pointer"
+          >
+            ← ゲームに戻る
+          </button>
+        </div>
+
+        <!-- 返り点3種類の早見カード -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-2xl bg-washi p-4 border border-ai/20 space-y-1.5">
+            <div class="text-xs font-black text-ai">1. レ点（ㇾ）</div>
+            <p class="text-xs text-sumi/80 leading-relaxed">
+              すぐ下の文字を先に読んでから、すぐ上の文字に返ります（隣り合う2文字の間で使います）。
+            </p>
+          </div>
+          <div class="rounded-2xl bg-washi p-4 border border-akane/20 space-y-1.5">
+            <div class="text-xs font-black text-akane">2. 一二点（一・二）</div>
+            <p class="text-xs text-sumi/80 leading-relaxed">
+              「一」の点がある文字を先に読み、そのあと「二」の点がある文字へ返って読みます。
+            </p>
+          </div>
+          <div class="rounded-2xl bg-washi p-4 border border-kincha/30 space-y-1.5">
+            <div class="text-xs font-black text-kincha">3. 上下点（上・下）</div>
+            <p class="text-xs text-sumi/80 leading-relaxed">
+              一二点より大きなまとまりで返るときに使います。「上」→「下」の順に返ります。
+            </p>
+          </div>
+        </div>
+
+        <!-- プリント①・② 全30問 解答一覧 -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-serif font-black text-lg text-sumi">
+              プリント「返り点を読む練習①・②」全30問 読む順番一覧
+            </h3>
+            <button
+              id="btn-toggle-answers"
+              type="button"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-bold border border-ai/30 text-ai hover:bg-ai/5 transition cursor-pointer"
+            >
+              読む順番を隠す
+            </button>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border border-sumi/10">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-washiDeep text-sumi font-bold border-b border-sumi/10">
+                  <th class="py-2.5 px-3.5 w-28">プリント・番号</th>
+                  <th class="py-2.5 px-3.5">返り点の構成</th>
+                  <th class="py-2.5 px-3.5">各枠の読む順番（左→右）</th>
+                </tr>
+              </thead>
+              <tbody id="answer-table-tbody" class="divide-y divide-sumi/10 bg-white">
+                <!-- JSで全30行を描画 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- フッター -->
+  <footer class="border-t border-sumi/10 bg-white/70 py-2 px-4 text-center text-[11px] text-sumi/60">
+    漢文訓読学習アプリ — 『返り点を読む練習①・②』準拠（全30問）
+  </footer>
+
+  <script>
+    /**
+     * 添付ファイル「[０年]返り点練習①②.doc」（Page 1〜4）の全30問をそのまま収録
+     * 各要素:
+     *   mark: 枠の左下に付く返り点（'レ', '一', '二', '一レ', ''）
+     *   order: その枠を何番目に読むか（1始まりの整数・添付解答と完全一致）
+     */
+    const KUNDUKU_QUESTIONS = [
+      // ======================== 返り点を読む練習①（①〜⑮） ========================
+      {
+        id: 'p1-1',
+        sheet: '練習①',
+        numLabel: '①',
+        hint: '返り点がないので、上から順に1・2・3と読みます。',
+        slots: [
+          { mark: '', order: 1 },
+          { mark: '', order: 2 },
+          { mark: '', order: 3 }
+        ]
+      },
+      {
+        id: 'p1-2',
+        sheet: '練習①',
+        numLabel: '②',
+        hint: '1枠目の「レ」により、2枠目（1番）→1枠目（2番）と返り、その後3枠目→4枠目と読みます。',
+        slots: [
+          { mark: 'レ', order: 2 },
+          { mark: '', order: 1 },
+          { mark: '', order: 3 },
+          { mark: '', order: 4 }
+        ]
+      },
+      {
+        id: 'p1-3',
+        sheet: '練習①',
+        numLabel: '③',
+        hint: '1枠目の「レ」で2枠目→1枠目、3枠目のあと4枠目の「レ」で5枠目→4枠目と返ります。',
+        slots: [
+          { mark: 'レ', order: 2 },
+          { mark: '', order: 1 },
+          { mark: '', order: 3 },
+          { mark: 'レ', order: 5 },
+          { mark: '', order: 4 }
+        ]
+      },
+      {
+        id: 'p1-4',
+        sheet: '練習①',
+        numLabel: '④',
+        hint: '1枠目の「レ」で2→1と返ったあと、3・4枠目に連続する「レ」で5→4→3と順に返ります。',
+        slots: [
+          { mark: 'レ', order: 2 },
+          { mark: '', order: 1 },
+          { mark: 'レ', order: 5 },
+          { mark: 'レ', order: 4 },
+          { mark: '', order: 3 }
+        ]
+      },
+      {
+        id: 'p1-5',
+        sheet: '練習①',
+        numLabel: '⑤',
+        hint: '1枠目を読んだあと、2・3・4枠目に連続する「レ」で5→4→3→2と下から上へ返ります。',
+        slots: [
+          { mark: '', order: 1 },
+          { mark: 'レ', order: 5 },
+          { mark: 'レ', order: 4 },
+          { mark: 'レ', order: 3 },
+          { mark: '', order: 2 }
+        ]
+      },
+      {
+        id: 'p1-6',
+        sheet: '練習①',
+        numLabel: '⑥',
+        hint: '「二」の1枠目を飛ばし、2→3→4→5（「一」）と読んでから1枠目（「二」）へ返ります。',
+        slots: [
+          { mark: '二', order: 5 },
+          { mark: '', order: 1 },
+          { mark: '', order: 2 },
+          { mark: '', order: 3 },
+          { mark: '一', order: 4 }
+        ]
+      },
+      {
+        id: 'p1-7',
+        sheet: '練習①',
+        numLabel: '⑦',
+        hint: '「二」の1枠目を飛ばし、2→3→4（「一」）→1（「二」）と返ったあと、5枠目を読みます。',
+        slots: [
+          { mark: '二', order: 4 },
+          { mark: '', order: 1 },
+          { mark: '', order: 2 },
+          { mark: '一', order: 3 },
+          { mark: '', order: 5 }
+        ]
+      },
+      {
+        id: 'p1-8',
+        sheet: '練習①',
+        numLabel: '⑧',
+        hint: '1枠目の「レ」で2→1と返り、次に「二」の3枠目を飛ばして4→5（「一」）→3（「二」）と返ります。',
+        slots: [
+          { mark: 'レ', order: 2 },
+          { mark: '', order: 1 },
+          { mark: '二', order: 5 },
+          { mark: '', order: 3 },
+          { mark: '一', order: 4 }
+        ]
+      },
+      {
+        id: 'p1-9',
+        sheet: '練習①',
+        numLabel: '⑨',
+        hint: '「二」の1枠目を飛ばし、2枠目の「レ」で3→2と返ってから4→5（「一」）→1（「二」）へ返ります。',
+        slots: [
+          { mark: '二', order: 5 },
+          { mark: 'レ', order: 2 },
+          { mark: '', order: 1 },
+          { mark: '', order: 3 },
+          { mark: '一', order: 4 }
+        ]
+      },
+      {
+        id: 'p1-10',
+        sheet: '練習①',
+        numLabel: '⑩',
+        hint: '1枠目のあと2（「レ」）・3（「二」）を飛ばして4→5（「一」）→3（「二」）と返り、すぐ上の2（「レ」）へ返ります。',
+        slots: [
+          { mark: '', order: 1 },
+          { mark: 'レ', order: 5 },
+          { mark: '二', order: 4 },
+          { mark: '', order: 2 },
+          { mark: '一', order: 3 }
+        ]
+      },
+      {
+        id: 'p1-11',
+        sheet: '練習①',
+        numLabel: '⑪',
+        hint: '前半の「一・二」で2→3→1と読み、後半の「一・二」で5→6→4と読みます。',
+        slots: [
+          { mark: '二', order: 3 },
+          { mark: '', order: 1 },
+          { mark: '一', order: 2 },
+          { mark: '二', order: 6 },
+          { mark: '', order: 4 },
+          { mark: '一', order: 5 }
+        ]
+      },
+      {
+        id: 'p1-12',
+        sheet: '練習①',
+        numLabel: '⑫',
+        hint: '1枠目のあと2（「二」）を飛ばし3→4と進み、5枠目の「一レ」で6→5→2（「二」）と返ります。',
+        slots: [
+          { mark: '', order: 1 },
+          { mark: '二', order: 6 },
+          { mark: '', order: 2 },
+          { mark: '', order: 3 },
+          { mark: '一レ', order: 5 },
+          { mark: '', order: 4 }
+        ]
+      },
+      {
+        id: 'p1-13',
+        sheet: '練習①',
+        numLabel: '⑬',
+        hint: '1（「レ」）・2（「二」）を飛ばし、3→4→5→6（「一」）と読んでから2（「二」）→1（「レ」）と返ります。',
+        slots: [
+          { mark: 'レ', order: 6 },
+          { mark: '二', order: 5 },
+          { mark: '', order: 1 },
+          { mark: '', order: 2 },
+          { mark: '', order: 3 },
+          { mark: '一', order: 4 }
+        ]
+      },
+      {
+        id: 'p1-14',
+        sheet: '練習①',
+        numLabel: '⑭',
+        hint: '前半は3→2→1と返り、後半は4（「二」）を飛ばして6→5→7（「一」）→4（「二」）と返ります。',
+        slots: [
+          { mark: 'レ', order: 3 },
+          { mark: 'レ', order: 2 },
+          { mark: '', order: 1 },
+          { mark: '二', order: 7 },
+          { mark: 'レ', order: 5 },
+          { mark: '', order: 4 },
+          { mark: '一', order: 6 }
+        ]
+      },
+      {
+        id: 'p1-15',
+        sheet: '練習①',
+        numLabel: '⑮',
+        hint: '1（「二」）を飛ばし3→2→4（「一」）→1（「二」）と返ったあと、5（「レ」）で6→5と返り、最後に7を読みます。',
+        slots: [
+          { mark: '二', order: 4 },
+          { mark: 'レ', order: 2 },
+          { mark: '', order: 1 },
+          { mark: '一', order: 3 },
+          { mark: 'レ', order: 6 },
+          { mark: '', order: 5 },
+          { mark: '', order: 7 }
+        ]
+      },
+
+      // ======================== 返り点を読む練習②（①〜⑮） ========================
+      {
+        id: 'p2-1',
+        sheet: '練習②',
+        numLabel: '①',
+        hint: '返り点がないので、上から順に1・2・3と読みます。',
+        slots: [
+          { mark: '', order: 1 },
+          { mark: '', order: 2 },
+          { mark: '', order: 3 }
+        ]
+      },
+      {
+        id: 'p2-2',
+        sheet: '練習②',
+        numLabel: '②',
+        hint: '1枠目のあと、2枠目の「レ」により3枠目→2枠目と返り、最後に4枠目を読みます。',
+        slots: [
+          { mark: '', order: 1 },
+          { mark: 'レ', order: 3 },
+          { mark: '', order: 2 },
+          { mark: '', order: 4 }
+        ]
+      },
+      {
+        id: 'p2-3',
+        sheet: '練習②',
+        numLabel: '③',
+        hint: '1枠目の「レ」で2→1、3枠目の「レ」で4→3と返り、最後に5枠目を読みます。',
+        slots: [
+          { mark: 'レ', order: 2 },
+          { mark: '', order: 1 },
+          { mark: 'レ', order: 4 },
+          { mark: '', order: 3 },
+          { mark: '', order: 5 }
+        ]
+      },
+      {
+        id: 'p2-4',
+        sheet: '練習②',
+        numLabel: '④',
+        hint: '1・2枠目の連続する「レ」で3→2→1と返り、続いて4枠目の「レ」で5→4と返ります。',
+        slots: [
+          { mark: 'レ', order: 3 },
+          { mark: 'レ', order: 2 },
+          { mark: '', order: 1 },
+          { mark: 'レ', order: 5 },
+          { mark: '', order: 4 }
+        ]
+      },
+      {
+        id: 'p2-5',
+        sheet: '練習②',
+        numLabel: '⑤',
+        hint: '1・2・3枠目の連続する「レ」で4→3→2→1と返ったあと、5枠目を読みます。',
+        slots: [
+          { mark: 'レ', order: 4 },
+          { mark: 'レ', order: 3 },
+          { mark: 'レ', order: 2 },
+          { mark: '', order: 1 },
+          { mark: '', order: 5 }
+        ]
+      },
+      {
+        id: 'p2-6',
+        sheet: '練習②',
+        numLabel: '⑥',
+        hint: '「二」の1枠目を飛ばし、2→3→4（「一」）→1（「二」）と返ったあと、5枠目を読みます。',
+        slots: [
+          { mark: '二', order: 4 },
+          { mark: '', order: 1 },
+          { mark: '', order: 2 },
+          { mark: '一', order: 3 },
+          { mark: '', order: 5 }
+        ]
+      },
+      {
+        id: 'p2-7',
+        sheet: '練習②',
+        numLabel: '⑦',
+        hint: '「二」の1枠目を飛ばし、2→3（「一」）→1（「二」）と返ったあと、4→5と読みます。',
+        slots: [
+          { mark: '二', order: 3 },
+          { mark: '', order: 1 },
+          { mark: '一', order: 2 },
+          { mark: '', order: 4 },
+          { mark: '', order: 5 }
+        ]
+      },
+      {
+        id: 'p2-8',
+        sheet: '練習②',
+        numLabel: '⑧',
+        hint: '1枠目のあと「二」の2枠目を飛ばし、3→4→5（「一」）→2（「二」）と返ります。',
+        slots: [
+          { mark: '', order: 1 },
+          { mark: '二', order: 5 },
+          { mark: '', order: 2 },
+          { mark: '', order: 3 },
+          { mark: '一', order: 4 }
+        ]
+      },
+      {
+        id: 'p2-9',
+        sheet: '練習②',
+        numLabel: '⑨',
+        hint: '「二」の1枠目を飛ばし、2→4→3（3枠目の「レ」）→5（「一」）→1（「二」）と返ります。',
+        slots: [
+          { mark: '二', order: 5 },
+          { mark: '', order: 1 },
+          { mark: 'レ', order: 3 },
+          { mark: '', order: 2 },
+          { mark: '一', order: 4 }
+        ]
+      },
+      {
+        id: 'p2-10',
+        sheet: '練習②',
+        numLabel: '⑩',
+        hint: '1（「レ」）・2（「二」）を飛ばし、3→4→5（「一」）→2（「二」）→1（「レ」）と返ります。',
+        slots: [
+          { mark: 'レ', order: 5 },
+          { mark: '二', order: 4 },
+          { mark: '', order: 1 },
+          { mark: '', order: 2 },
+          { mark: '一', order: 3 }
+        ]
+      },
+      {
+        id: 'p2-11',
+        sheet: '練習②',
+        numLabel: '⑪',
+        hint: '1（「二」）を飛ばし2を読んだあと、3・4の連続「レ」で5→4→3と返り、6（「一」）→1（「二」）へ返ります。',
+        slots: [
+          { mark: '二', order: 6 },
+          { mark: '', order: 1 },
+          { mark: 'レ', order: 4 },
+          { mark: 'レ', order: 3 },
+          { mark: '', order: 2 },
+          { mark: '一', order: 5 }
+        ]
+      },
+      {
+        id: 'p2-12',
+        sheet: '練習②',
+        numLabel: '⑫',
+        hint: '1（「二」）を飛ばし2→3→4と進み、5枠目の「一レ」で6→5→1（「二」）と返ります。',
+        slots: [
+          { mark: '二', order: 6 },
+          { mark: '', order: 1 },
+          { mark: '', order: 2 },
+          { mark: '', order: 3 },
+          { mark: '一レ', order: 5 },
+          { mark: '', order: 4 }
+        ]
+      },
+      {
+        id: 'p2-13',
+        sheet: '練習②',
+        numLabel: '⑬',
+        hint: '1（「レ」）・2（「二」）を飛ばし、3→5→4（4の「レ」）→6（「一」）→2（「二」）→1（「レ」）と返ります。',
+        slots: [
+          { mark: 'レ', order: 6 },
+          { mark: '二', order: 5 },
+          { mark: '', order: 1 },
+          { mark: 'レ', order: 3 },
+          { mark: '', order: 2 },
+          { mark: '一', order: 4 }
+        ]
+      },
+      {
+        id: 'p2-14',
+        sheet: '練習②',
+        numLabel: '⑭',
+        hint: '前半は2→1と返り、後半は3（「二」）を飛ばして6→5→4（4・5の「レ」）→7（「一」）→3（「二」）と返ります。',
+        slots: [
+          { mark: 'レ', order: 2 },
+          { mark: '', order: 1 },
+          { mark: '二', order: 7 },
+          { mark: 'レ', order: 5 },
+          { mark: 'レ', order: 4 },
+          { mark: '', order: 3 },
+          { mark: '一', order: 6 }
+        ]
+      },
+      {
+        id: 'p2-15',
+        sheet: '練習②',
+        numLabel: '⑮',
+        hint: '1（「二」）を飛ばし3→2→4（「一」）→1（「二」）と返ったあと、5・6の連続「レ」で7→6→5と返ります。',
+        slots: [
+          { mark: '二', order: 4 },
+          { mark: 'レ', order: 2 },
+          { mark: '', order: 1 },
+          { mark: '一', order: 3 },
+          { mark: 'レ', order: 7 },
+          { mark: 'レ', order: 6 },
+          { mark: '', order: 5 }
+        ]
+      }
+    ];
+
+    const soundEngine = {
+      ctx: null,
+      enabled: true,
+      playTone(freq, duration, delay = 0, type = 'sine', volume = 0.12) {
+        if (!this.enabled) return;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+          const startTime = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, startTime);
+          gain.gain.setValueAtTime(volume, startTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + duration);
+        } catch (_) {}
+      },
+      step() {
+        this.playTone(523.25, 0.07, 0, 'sine', 0.09); // C5
+      },
+      correct() {
+        this.playTone(587.33, 0.11, 0, 'triangle', 0.14);
+        this.playTone(880.0, 0.18, 0.09, 'triangle', 0.14);
+      },
+      wrong() {
+        this.playTone(220.0, 0.22, 0, 'sawtooth', 0.09);
+      }
+    };
+
+    const gameState = {
+      setMode: 'all', // 'all' | 'p1' | 'p2'
+      questions: [],
+      currentIndex: 0,
+      pickedOrderBySlot: [], // 各枠に割り当てられた読み順（1〜N）、未選択は null
+      nextPickNumber: 1,
+      hadMistakeOnCurrent: false,
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      wrongItems: [],
+      completed: false,
+      showHint: true,
+      answersHiddenInTable: false
+    };
+
+    const els = {
+      tabGame: document.getElementById('tab-game'),
+      tabRules: document.getElementById('tab-rules'),
+      panelGame: document.getElementById('panel-game'),
+      panelRules: document.getElementById('panel-rules'),
+      btnSetAll: document.getElementById('btn-set-all'),
+      btnSet1: document.getElementById('btn-set-1'),
+      btnSet2: document.getElementById('btn-set-2'),
+      toggleHint: document.getElementById('toggle-hint'),
+      toggleSound: document.getElementById('toggle-sound'),
+      btnReset: document.getElementById('btn-reset'),
+      hudProgress: document.getElementById('hud-progress'),
+      hudCombo: document.getElementById('hud-combo'),
+      hudScore: document.getElementById('hud-score'),
+      progressBar: document.getElementById('progress-bar'),
+      questionCard: document.getElementById('question-card'),
+      qBadge: document.getElementById('q-badge'),
+      qNextTarget: document.getElementById('q-next-target'),
+      qHintPill: document.getElementById('q-hint-pill'),
+      btnClearOrder: document.getElementById('btn-clear-order'),
+      slotsContainer: document.getElementById('slots-container'),
+      pickedSequenceDisplay: document.getElementById('picked-sequence-display'),
+      orderStatusNote: document.getElementById('order-status-note'),
+      feedbackPanel: document.getElementById('feedback-panel'),
+      fbBadge: document.getElementById('fb-badge'),
+      fbTitle: document.getElementById('fb-title'),
+      fbOrder: document.getElementById('fb-order'),
+      fbDetail: document.getElementById('fb-detail'),
+      btnNext: document.getElementById('btn-next'),
+      resultCard: document.getElementById('result-card'),
+      resultSetBadge: document.getElementById('result-set-badge'),
+      resultScore: document.getElementById('result-score'),
+      resultSummary: document.getElementById('result-summary'),
+      resultComment: document.getElementById('result-comment'),
+      reviewBox: document.getElementById('review-box'),
+      reviewList: document.getElementById('review-list'),
+      btnRetryWrong: document.getElementById('btn-retry-wrong'),
+      btnPlayAgain: document.getElementById('btn-play-again'),
+      btnOpenRules: document.getElementById('btn-open-rules'),
+      btnBackToGame: document.getElementById('btn-back-to-game'),
+      btnToggleAnswers: document.getElementById('btn-toggle-answers'),
+      answerTableTbody: document.getElementById('answer-table-tbody')
+    };
+
+    function shuffleArray(array) {
+      const cloned = array.slice();
+      for (let i = cloned.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cloned[i], cloned[j]] = [cloned[j], cloned[i]];
+      }
+      return cloned;
+    }
+
+    function switchMode(mode) {
+      const isGame = mode === 'game';
+      els.panelGame.classList.toggle('hidden', !isGame);
+      els.panelRules.classList.toggle('hidden', isGame);
+
+      if (isGame) {
+        els.tabGame.className =
+          'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-ai text-white shadow-sm cursor-pointer';
+        els.tabRules.className =
+          'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-sumi/75 hover:text-sumi cursor-pointer';
+      } else {
+        els.tabRules.className =
+          'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-ai text-white shadow-sm cursor-pointer';
+        els.tabGame.className =
+          'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-sumi/75 hover:text-sumi cursor-pointer';
+      }
+    }
+
+    function updateSetButtonsUI() {
+      const activeClass = 'px-2.5 py-1 rounded-lg transition bg-white text-ai shadow-sm cursor-pointer';
+      const inactiveClass = 'px-2.5 py-1 rounded-lg transition text-sumi/70 hover:text-sumi cursor-pointer';
+
+      els.btnSetAll.className = gameState.setMode === 'all' ? activeClass : inactiveClass;
+      els.btnSet1.className = gameState.setMode === 'p1' ? activeClass : inactiveClass;
+      els.btnSet2.className = gameState.setMode === 'p2' ? activeClass : inactiveClass;
+    }
+
+    function updateHud() {
+      const total = gameState.questions.length || KUNDUKU_QUESTIONS.length;
+      const currentNum = Math.min(gameState.currentIndex + 1, total);
+      els.hudProgress.innerHTML = `${currentNum} <span class="text-xs font-sans text-sumi/50">/ ${total}</span>`;
+      els.hudCombo.textContent = String(gameState.combo);
+      els.hudScore.textContent = String(gameState.score);
+
+      const percent = gameState.questions.length
+        ? ((gameState.currentIndex + (gameState.completed ? 1 : 0)) / total) * 100
+        : 0;
+      els.progressBar.style.width = `${Math.max(3, Math.min(100, percent))}%`;
+    }
+
+    function getSetLabel() {
+      if (gameState.setMode === 'p1') return '練習①（15問）';
+      if (gameState.setMode === 'p2') return '練習②（15問）';
+      return '練習①＋②（30問）';
+    }
+
+    function startNewGame(customPool = null) {
+      switchMode('game');
+      gameState.currentIndex = 0;
+      gameState.score = 0;
+      gameState.combo = 0;
+      gameState.maxCombo = 0;
+      gameState.wrongItems = [];
+
+      if (customPool && customPool.length > 0) {
+        gameState.questions = shuffleArray(customPool);
+      } else if (gameState.setMode === 'p1') {
+        gameState.questions = shuffleArray(KUNDUKU_QUESTIONS.filter((q) => q.sheet === '練習①'));
+      } else if (gameState.setMode === 'p2') {
+        gameState.questions = shuffleArray(KUNDUKU_QUESTIONS.filter((q) => q.sheet === '練習②'));
+      } else {
+        gameState.questions = shuffleArray(KUNDUKU_QUESTIONS);
+      }
+
+      els.resultCard.classList.add('hidden');
+      els.questionCard.classList.remove('hidden');
+      loadQuestionAt(0);
+    }
+
+    function loadQuestionAt(index) {
+      const q = gameState.questions[index];
+      if (!q) return;
+
+      gameState.currentIndex = index;
+      gameState.pickedOrderBySlot = new Array(q.slots.length).fill(null);
+      gameState.nextPickNumber = 1;
+      gameState.hadMistakeOnCurrent = false;
+      gameState.completed = false;
+
+      els.feedbackPanel.classList.add('hidden');
+      els.qBadge.textContent = `第${index + 1}問（${q.sheet}・${q.numLabel}）`;
+      els.qHintPill.textContent = `ヒント：${q.hint}`;
+      els.qHintPill.classList.toggle('hidden', !gameState.showHint);
+      els.orderStatusNote.textContent = 'すべての枠に順番を入れると自動判定します';
+
+      updateHud();
+      renderSlots();
+      updatePickedSequenceBar();
+    }
+
+    function renderSlots() {
+      const q = gameState.questions[gameState.currentIndex];
+      els.slotsContainer.innerHTML = '';
+
+      q.slots.forEach((slot, idx) => {
+        const pickedNum = gameState.pickedOrderBySlot[idx];
+        const isPicked = pickedNum !== null;
+
+        const wrapper = document.createElement('div');
+        const hasRe = slot.mark === 'レ' || slot.mark === '一レ';
+        wrapper.className = hasRe
+          ? 'relative flex items-end pl-7 pb-1.5 select-none'
+          : 'relative flex items-end pl-7 pb-0.5 select-none';
+        const boxBtn = document.createElement('button');
+        boxBtn.type = 'button';
+        boxBtn.disabled = gameState.completed;
+
+        let boxStyle =
+          'w-10 h-10 sm:w-11 sm:h-11 rounded-xl border-2 flex items-center justify-center font-serif font-black text-base sm:text-lg transition ';
+        if (gameState.completed) {
+          boxStyle += 'border-midori bg-midori/10 text-midori cursor-default';
+        } else if (isPicked) {
+          boxStyle += 'border-ai bg-ai text-white shadow-sm cursor-pointer hover:opacity-90';
+        } else {
+          boxStyle += 'border-sumi/30 bg-white text-sumi/30 hover:border-ai hover:bg-ai/[0.04] cursor-pointer';
+        }
+
+        boxBtn.className = boxStyle;
+        boxBtn.textContent = isPicked ? String(pickedNum) : '□';
+        boxBtn.title = isPicked ? 'タップすると順番を取り消せます' : `${gameState.nextPickNumber}番目として選ぶ`;
+
+        boxBtn.addEventListener('click', () => handleSlotClick(idx));
+        wrapper.appendChild(boxBtn);
+
+        if (slot.mark) {
+          const markSpan = document.createElement('span');
+          const markOffsetClass = slot.mark === 'レ'
+            ? 'left-1 -bottom-1.5 text-sm sm:text-base'
+            : slot.mark === '一レ'
+              ? 'left-0 -bottom-1.5 text-xs sm:text-sm'
+              : 'left-1 bottom-0.5 text-xs sm:text-sm';
+          markSpan.className =
+            `absolute font-serif font-black text-akane leading-none tracking-tighter whitespace-nowrap ${markOffsetClass}`;
+          markSpan.textContent = slot.mark;
+          wrapper.appendChild(markSpan);
+        }
+
+        els.slotsContainer.appendChild(wrapper);
+      });
+
+      if (!gameState.completed) {
+        els.qNextTarget.textContent = `次に読む文字：「${gameState.nextPickNumber}番目」を探そう`;
+      }
+    }
+
+    function updatePickedSequenceBar() {
+      const q = gameState.questions[gameState.currentIndex];
+      const total = q.slots.length;
+      const items = [];
+
+      for (let num = 1; num <= total; num++) {
+        const slotIdx = gameState.pickedOrderBySlot.indexOf(num);
+        if (slotIdx !== -1) {
+          items.push(`${num}番→[${slotIdx + 1}枠目]`);
+        } else {
+          items.push(`${num}番→[？]`);
+        }
+      }
+
+      els.pickedSequenceDisplay.textContent = items.join(' ・ ');
+    }
+
+    function handleSlotClick(slotIdx) {
+      if (gameState.completed) return;
+      const q = gameState.questions[gameState.currentIndex];
+      const currentVal = gameState.pickedOrderBySlot[slotIdx];
+
+      // すでに番号が入っている枠を押した場合は取り消し（それより大きい番号を詰める）
+      if (currentVal !== null) {
+        soundEngine.step();
+        gameState.pickedOrderBySlot[slotIdx] = null;
+        for (let i = 0; i < gameState.pickedOrderBySlot.length; i++) {
+          if (gameState.pickedOrderBySlot[i] !== null && gameState.pickedOrderBySlot[i] > currentVal) {
+            gameState.pickedOrderBySlot[i] -= 1;
+          }
+        }
+        gameState.nextPickNumber = Math.max(1, gameState.nextPickNumber - 1);
+        els.orderStatusNote.textContent = '選択を取り消しました。続きの番号を選んでください';
+        renderSlots();
+        updatePickedSequenceBar();
+        return;
+      }
+
+      // 次の番号を割り当て
+      const assignedNum = gameState.nextPickNumber;
+      gameState.pickedOrderBySlot[slotIdx] = assignedNum;
+      gameState.nextPickNumber += 1;
+      soundEngine.step();
+
+      renderSlots();
+      updatePickedSequenceBar();
+
+      // すべての枠が埋まったら自動採点
+      if (gameState.pickedOrderBySlot.every((v) => v !== null)) {
+        evaluateCurrentQuestion(q);
+      }
+    }
+
+    function evaluateCurrentQuestion(q) {
+      const expected = q.slots.map((s) => s.order);
+      const actual = gameState.pickedOrderBySlot.slice();
+      const isAllCorrect = expected.every((val, i) => val === actual[i]);
+
+      if (isAllCorrect) {
+        gameState.completed = true;
+        renderSlots();
+
+        if (!gameState.hadMistakeOnCurrent) {
+          gameState.combo += 1;
+          gameState.maxCombo = Math.max(gameState.maxCombo, gameState.combo);
+          const bonus = Math.min(50, (gameState.combo - 1) * 10);
+          const earned = 100 + bonus;
+          gameState.score += earned;
+          soundEngine.correct();
+
+          els.feedbackPanel.className =
+            'mt-3 rounded-2xl px-4 py-2.5 border border-midori/30 bg-midori/[0.07] animate-pop';
+          els.fbBadge.className = 'px-2 py-0.5 rounded-md text-xs font-black bg-midori text-white';
+          els.fbBadge.textContent = '正解';
+          els.fbTitle.className = 'font-serif font-black text-base text-midori';
+          els.fbTitle.textContent = `一発正解！（+${earned}点）`;
+        } else {
+          soundEngine.correct();
+          els.feedbackPanel.className =
+            'mt-3 rounded-2xl px-4 py-2.5 border border-ai/30 bg-ai/[0.06] animate-pop';
+          els.fbBadge.className = 'px-2 py-0.5 rounded-md text-xs font-black bg-ai text-white';
+          els.fbBadge.textContent = 'クリア';
+          els.fbTitle.className = 'font-serif font-black text-base text-ai';
+          els.fbTitle.textContent = '正しい順番になりました！（+40点）';
+          gameState.score += 40;
+        }
+
+        const readingRoute = expected
+          .map((ord, idx) => ({ ord, slotNo: idx + 1 }))
+          .sort((a, b) => a.ord - b.ord)
+          .map((x) => `${x.slotNo}枠目`)
+          .join(' → ');
+
+        els.fbOrder.textContent = `読む順：${readingRoute}`;
+        els.fbDetail.textContent = `各枠の番号（1枠目〜${expected.length}枠目）：${expected.join('・')}`;
+
+        const isLast = gameState.currentIndex >= gameState.questions.length - 1;
+        els.btnNext.textContent = isLast ? '結果を見る →' : '次の問題へ →';
+        els.feedbackPanel.classList.remove('hidden');
+        updateHud();
+      } else {
+        // 間違いがある場合はリセットして再挑戦させる
+        if (!gameState.hadMistakeOnCurrent) {
+          gameState.hadMistakeOnCurrent = true;
+          gameState.combo = 0;
+          if (!gameState.wrongItems.some((item) => item.id === q.id)) {
+            gameState.wrongItems.push(q);
+          }
+        }
+        soundEngine.wrong();
+
+        // どこが違ったか軽く案内してリセット
+        const wrongPositions = [];
+        expected.forEach((val, idx) => {
+          if (val !== actual[idx]) wrongPositions.push(`${idx + 1}枠目`);
+        });
+
+        gameState.pickedOrderBySlot = new Array(q.slots.length).fill(null);
+        gameState.nextPickNumber = 1;
+        els.orderStatusNote.textContent = `${wrongPositions.join('・')}などの順番を見直して、1番目から選び直そう！`;
+        updateHud();
+        renderSlots();
+        updatePickedSequenceBar();
+      }
+    }
+
+    function showResultScreen() {
+      els.questionCard.classList.add('hidden');
+      els.resultCard.classList.remove('hidden');
+      els.progressBar.style.width = '100%';
+
+      const total = gameState.questions.length;
+      const firstTryCorrect = total - gameState.wrongItems.length;
+      const rate = total > 0 ? Math.round((firstTryCorrect / total) * 100) : 0;
+
+      els.resultSetBadge.textContent = getSetLabel();
+      els.resultScore.textContent = String(gameState.score);
+      els.resultSummary.textContent = `一発正解 ${firstTryCorrect} / ${total} 問（正答率 ${rate}%）｜最大連続 ${gameState.maxCombo} コンボ`;
+
+      if (rate === 100) {
+        els.resultComment.textContent =
+          '全問一発正解！レ点・一二点の返り方を完璧にマスターしています。';
+      } else if (rate >= 70) {
+        els.resultComment.textContent =
+          'よくできました！連続する「レ」点や「一二点」の返る順番を復習するとさらに完璧です。';
+      } else {
+        els.resultComment.textContent =
+          '「返り点ルール・解答表」でレ点と一二点の動きを確認してから、もう一度挑戦してみよう！';
+      }
+
+      if (gameState.wrongItems.length > 0) {
+        els.reviewBox.classList.remove('hidden');
+        els.btnRetryWrong.classList.remove('hidden');
+        els.reviewList.innerHTML = '';
+        gameState.wrongItems.forEach((item) => {
+          const li = document.createElement('li');
+          li.className =
+            'flex flex-wrap items-center justify-between gap-2 bg-white px-3.5 py-2 rounded-xl border border-sumi/10';
+          const marksText = item.slots
+            .map((s, i) => `${i + 1}枠${s.mark ? `(${s.mark})` : ''}`)
+            .join(' ');
+          const ordersText = item.slots.map((s) => s.order).join('・');
+          li.innerHTML = `
+            <span class="font-bold text-sumi">
+              <span class="text-akane mr-1">${item.sheet} ${item.numLabel}</span>
+              ${marksText}
+            </span>
+            <span class="font-serif font-bold text-ai">順番：${ordersText}</span>
+          `;
+          els.reviewList.appendChild(li);
+        });
+      } else {
+        els.reviewBox.classList.add('hidden');
+        els.btnRetryWrong.classList.add('hidden');
+      }
+    }
+
+    function renderAnswerTable() {
+      els.answerTableTbody.innerHTML = '';
+      KUNDUKU_QUESTIONS.forEach((q) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-washi/70 transition';
+
+        const marksSummary = q.slots
+          .map((s, i) => `上${i + 1}${s.mark ? `[${s.mark}]` : ''}`)
+          .join(' ');
+
+        const ordersDisplay = gameState.answersHiddenInTable
+          ? `<span class="inline-block px-2.5 py-0.5 rounded bg-sumi/10 text-sumi/40 font-bold text-xs">（非表示）</span>`
+          : `<span class="font-serif font-bold text-ai">${q.slots.map((s) => s.order).join(' ・ ')}</span>`;
+
+        tr.innerHTML = `
+          <td class="py-2 px-3.5 font-bold text-sumi">
+            <span class="text-akane mr-1">${q.sheet}</span>${q.numLabel}
+          </td>
+          <td class="py-2 px-3.5 font-serif text-sumi/85">${marksSummary}</td>
+          <td class="py-2 px-3.5">${ordersDisplay}</td>
+        `;
+        els.answerTableTbody.appendChild(tr);
+      });
+    }
+
+    function bindEvents() {
+      els.tabGame.addEventListener('click', () => switchMode('game'));
+      els.tabRules.addEventListener('click', () => {
+        renderAnswerTable();
+        switchMode('rules');
+      });
+      els.btnOpenRules.addEventListener('click', () => {
+        renderAnswerTable();
+        switchMode('rules');
+      });
+      els.btnBackToGame.addEventListener('click', () => switchMode('game'));
+
+      els.btnSetAll.addEventListener('click', () => {
+        gameState.setMode = 'all';
+        updateSetButtonsUI();
+        startNewGame();
+      });
+
+      els.btnSet1.addEventListener('click', () => {
+        gameState.setMode = 'p1';
+        updateSetButtonsUI();
+        startNewGame();
+      });
+
+      els.btnSet2.addEventListener('click', () => {
+        gameState.setMode = 'p2';
+        updateSetButtonsUI();
+        startNewGame();
+      });
+
+      els.toggleHint.addEventListener('change', (e) => {
+        gameState.showHint = e.target.checked;
+        els.qHintPill.classList.toggle('hidden', !gameState.showHint);
+      });
+
+      els.toggleSound.addEventListener('change', (e) => {
+        soundEngine.enabled = e.target.checked;
+      });
+
+      els.btnClearOrder.addEventListener('click', () => {
+        if (gameState.completed) return;
+        const q = gameState.questions[gameState.currentIndex];
+        gameState.pickedOrderBySlot = new Array(q.slots.length).fill(null);
+        gameState.nextPickNumber = 1;
+        els.orderStatusNote.textContent = 'すべての枠に順番を入れると自動判定します';
+        renderSlots();
+        updatePickedSequenceBar();
+      });
+
+      els.btnReset.addEventListener('click', () => startNewGame());
+      els.btnPlayAgain.addEventListener('click', () => startNewGame());
+      els.btnRetryWrong.addEventListener('click', () => startNewGame(gameState.wrongItems));
+
+      els.btnNext.addEventListener('click', () => {
+        if (!gameState.completed) return;
+        if (gameState.currentIndex < gameState.questions.length - 1) {
+          loadQuestionAt(gameState.currentIndex + 1);
+        } else {
+          showResultScreen();
+        }
+      });
+
+      els.btnToggleAnswers.addEventListener('click', () => {
+        gameState.answersHiddenInTable = !gameState.answersHiddenInTable;
+        els.btnToggleAnswers.textContent = gameState.answersHiddenInTable
+          ? '読む順番を表示する'
+          : '読む順番を隠す';
+        renderAnswerTable();
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      updateSetButtonsUI();
+      renderAnswerTable();
+      startNewGame();
+    });
+  </script>
+</body>
+</html>
